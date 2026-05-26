@@ -1,0 +1,5 @@
+{
+  "tagPushUrl": "http://localhost:8030/api/cafe/bridge/tag-push.php",
+  "kioskId": "main",
+  "apiTimeout": 5
+}

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FEBC Cafe</title>
+    <link rel="stylesheet" href="/assets/css/app.css" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <section id="startScreen" class="startScreen">
+        <div class="startScreen__image"></div>
+        <div class="startScreen__bar">
+          <div class="tagStart">
+            <div class="tagStart__bar">
+              <div class="tagStart__message">
+                <p class="eyebrow">FEBC CAFE</p>
+                <h1>사원증을 태그해 주세요</h1>
+                <p id="startReaderStatus" class="helperText">NFC 브릿지 연결 대기 중</p>
+              </div>
+              <button id="noCardButton" type="button" class="tagStart__searchButton" aria-label="사원증 없이 직원 검색">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m21 21-4.35-4.35" />
+                  <circle cx="11" cy="11" r="7" />
+                </svg>
+              </button>
+            </div>
+            <p id="startMessage" class="message" role="status"></p>
+            <input id="startTagInput" class="visuallyHidden" type="text" autocomplete="off" />
+            <button id="startTagButton" type="button" class="visuallyHidden">조회</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="noCardModal" class="modalOverlay hidden" role="dialog" aria-modal="true" aria-labelledby="noCardTitle">
+        <section class="noCardModal">
+          <div class="noCardModal__header">
+            <div>
+              <p class="eyebrow">NO CARD</p>
+              <h2 id="noCardTitle">사원증 없이 직원 검색</h2>
+            </div>
+            <button id="noCardCloseButton" type="button" class="smallGhostButton">닫기</button>
+          </div>
+          <label class="formField">
+            <span>이름</span>
+            <input id="noCardNameInput" type="text" autocomplete="name" placeholder="예: 김하늘" />
+          </label>
+          <label class="formField">
+            <span>휴대폰 번호</span>
+            <input id="noCardPhoneInput" type="tel" inputmode="numeric" autocomplete="tel" placeholder="예: 01012345678" />
+          </label>
+          <p id="noCardMessage" class="message" role="status"></p>
+          <div class="noCardModal__actions">
+            <button id="noCardCancelButton" type="button" class="ghostButton">취소</button>
+            <button id="noCardSubmitButton" type="button" class="primaryButton">확인</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="linkCardModal" class="modalOverlay hidden" role="dialog" aria-modal="true" aria-labelledby="linkCardTitle">
+        <section class="noCardModal">
+          <div class="noCardModal__header">
+            <div>
+              <p class="eyebrow">CARD REGISTRATION</p>
+              <h2 id="linkCardTitle">미등록 사원증 등록</h2>
+            </div>
+            <button id="linkCardCloseButton" type="button" class="smallGhostButton">닫기</button>
+          </div>
+          <div class="pendingCardBox">
+            <span>인식된 UID</span>
+            <strong id="linkCardUidText">-</strong>
+          </div>
+          <label class="formField">
+            <span>이름</span>
+            <input id="linkCardNameInput" type="text" autocomplete="name" placeholder="예: 김하늘" />
+          </label>
+          <label class="formField">
+            <span>휴대폰 번호</span>
+            <input id="linkCardPhoneInput" type="tel" inputmode="numeric" autocomplete="tel" placeholder="예: 01012345678" />
+          </label>
+          <p id="linkCardMessage" class="message" role="status"></p>
+          <div class="noCardModal__actions">
+            <button id="linkCardCancelButton" type="button" class="ghostButton">취소</button>
+            <button id="linkCardSubmitButton" type="button" class="primaryButton">등록</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="optionModal" class="modalOverlay hidden" role="dialog" aria-modal="true" aria-labelledby="optionTitle">
+        <section class="optionModal">
+          <div class="noCardModal__header">
+            <div>
+              <p class="eyebrow">MENU OPTION</p>
+              <h2 id="optionTitle">옵션 선택</h2>
+              <p id="optionMenuName" class="helperText"></p>
+            </div>
+            <button id="optionCloseButton" type="button" class="smallGhostButton">닫기</button>
+          </div>
+          <div id="optionGroups" class="optionGroups"></div>
+          <label class="formField">
+            <span>수량</span>
+            <input id="optionQuantityInput" type="number" inputmode="numeric" min="1" max="20" value="1" />
+          </label>
+          <div class="noCardModal__actions">
+            <button id="optionCancelButton" type="button" class="ghostButton">취소</button>
+            <button id="optionAddButton" type="button" class="primaryButton">담기</button>
+          </div>
+        </section>
+      </div>
+
+      <section id="kioskScreen" class="kiosk hidden" aria-label="카페 주문 화면">
+        <header class="kiosk__header">
+          <div>
+            <p class="eyebrow">FEBC CAFE</p>
+            <h1>메뉴 선택</h1>
+          </div>
+          <div class="headerActions">
+            <a class="ghostButton linkButton" href="/cafe.html">직원화면</a>
+            <a class="ghostButton linkButton" href="/admin.html">관리자</a>
+            <button id="resetButton" type="button" class="ghostButton">처음으로</button>
+          </div>
+        </header>
+
+        <section id="employeeBar" class="employeeBar hidden">
+          <div>
+            <p id="employeeName" class="employeeBar__name">-</p>
+            <p id="employeeMeta" class="employeeBar__meta">-</p>
+          </div>
+          <div>
+            <p class="employeeBar__label">결제 포인트</p>
+            <div id="walletSelectorMenu" class="walletSelector"></div>
+          </div>
+        </section>
+
+        <nav id="categoryList" class="categoryList" aria-label="메뉴 카테고리"></nav>
+
+        <main class="kiosk__main">
+          <section>
+            <div id="menuGrid" class="menuGrid"></div>
+          </section>
+
+          <aside class="cartPanel">
+            <div class="cartPanel__head">
+              <h2>주문 확인</h2>
+              <div class="cartPanel__actions">
+                <button id="expandCartButton" type="button" class="smallGhostButton hidden">전체보기</button>
+                <button id="clearCartButton" type="button" class="smallGhostButton">비우기</button>
+              </div>
+            </div>
+            <div class="cartPanel__body">
+              <div id="cartItems" class="cartItems"></div>
+            </div>
+            <div class="cartPanel__checkout">
+              <div class="totalRow">
+                <span>총 주문 포인트</span>
+                <strong id="cartTotal">0P</strong>
+              </div>
+              <button id="goPaymentButton" type="button" class="primaryButton" disabled>결제</button>
+            </div>
+          </aside>
+        </main>
+      </section>
+
+      <section id="paymentScreen" class="payment hidden" aria-label="포인트 결제 화면">
+        <header class="kiosk__header">
+          <div>
+            <p class="eyebrow">POINT PAYMENT</p>
+            <h1>결제 확인</h1>
+          </div>
+          <button id="backToMenuButton" type="button" class="ghostButton">메뉴로</button>
+        </header>
+
+        <div class="payment__grid">
+          <section class="panel">
+            <h2>주문자</h2>
+            <div id="paymentEmployeeBox" class="employeeBox mutedBox">
+              사원증을 태그하면 직원 정보가 표시됩니다.
+            </div>
+            <p id="message" class="message" role="status"></p>
+          </section>
+
+          <section class="panel">
+            <h2>결제 포인트 선택</h2>
+            <div id="walletSelectorPayment" class="walletSelector walletSelector--payment"></div>
+          </section>
+
+          <section class="panel orderPanel">
+            <h2>주문 내역</h2>
+            <div id="paymentItems" class="cartItems"></div>
+            <div class="summaryGrid">
+              <div>
+                <span>현재 포인트</span>
+                <strong id="currentBalance">-</strong>
+              </div>
+              <div>
+                <span>주문 포인트</span>
+                <strong id="paymentTotal">0P</strong>
+              </div>
+              <div>
+                <span>결제 후 잔액</span>
+                <strong id="nextBalance">-</strong>
+              </div>
+            </div>
+            <button id="submitOrderButton" type="button" class="primaryButton" disabled>결제 확인</button>
+          </section>
+        </div>
+      </section>
+
+      <section id="doneScreen" class="done hidden" aria-label="주문 완료 화면">
+        <div class="done__card">
+          <p class="eyebrow">ORDER COMPLETE</p>
+          <h1>주문이 완료되었습니다</h1>
+          <p id="doneSummary" class="helperText"></p>
+          <p id="doneCountdown" class="doneCountdown">10초 후 처음 화면으로 돌아갑니다.</p>
+          <button id="doneResetButton" type="button" class="primaryButton">첫 화면으로</button>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/assets/js/kiosk.js"></script>
+  </body>
+</html>

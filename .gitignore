@@ -1,0 +1,6 @@
+php-server.*.log
+build/
+febc_cafe/
+.vscode/
+tools/__pycache__/
+*.pyc*
