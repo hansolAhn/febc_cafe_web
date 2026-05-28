@@ -3,20 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>FEBC Cafe</title>
+    <title>Joe's Coffee</title>
     <link rel="stylesheet" href="/assets/css/app.css" />
   </head>
   <body>
     <div id="app" class="app">
       <section id="startScreen" class="startScreen">
-        <div class="startScreen__image"></div>
+        <div class="startScreen__image">
+          <p class="startScreen__brand">Joe's Coffee</p>
+        </div>
         <div class="startScreen__bar">
           <div class="tagStart">
             <div class="tagStart__bar">
               <div class="tagStart__message">
-                <p class="eyebrow">FEBC CAFE</p>
-                <h1>사원증을 태그해 주세요</h1>
-                <p id="startReaderStatus" class="helperText">NFC 브릿지 연결 대기 중</p>
+                <h1>사원증을 태그해주세요</h1>
               </div>
               <button id="noCardButton" type="button" class="tagStart__searchButton" aria-label="사원증 없이 직원 검색">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -111,12 +111,12 @@
       <section id="kioskScreen" class="kiosk hidden" aria-label="카페 주문 화면">
         <header class="kiosk__header">
           <div>
-            <p class="eyebrow">FEBC CAFE</p>
+            <p class="eyebrow">Joe's Coffee</p>
             <h1>메뉴 선택</h1>
           </div>
           <div class="headerActions">
-            <a class="ghostButton linkButton" href="/cafe.html">직원화면</a>
-            <a class="ghostButton linkButton" href="/admin.html">관리자</a>
+            <a class="ghostButton linkButton" href="/cafe.html" data-hide-app-mode>직원화면</a>
+            <a class="ghostButton linkButton" href="/admin.html" data-hide-app-mode>관리자</a>
             <button id="resetButton" type="button" class="ghostButton">처음으로</button>
           </div>
         </header>

@@ -8,7 +8,9 @@ import {
   pollBridgeTag
 } from "./api.js";
 
-const KIOSK_ID = "main";
+const urlParams = new URLSearchParams(window.location.search);
+const APP_MODE = urlParams.get("mode") === "app";
+const KIOSK_ID = urlParams.get("kioskId") || window.localStorage.getItem("cafeKioskId") || "main";
 const BRIDGE_POLL_INTERVAL_MS = 900;
 const AUTO_RESET_SECONDS = 10;
 const OPTION_GROUPS = [
@@ -40,6 +42,13 @@ const state = {
 let bridgePollTimer = null;
 let bridgePollInFlight = false;
 let bridgePollHealthy = false;
+
+if (urlParams.get("kioskId")) {
+  window.localStorage.setItem("cafeKioskId", KIOSK_ID);
+}
+if (APP_MODE) {
+  document.body.classList.add("is-app-mode");
+}
 
 const el = {
   startScreen: document.getElementById("startScreen"),
@@ -161,7 +170,7 @@ function setStartMessage(message) {
 }
 
 function setReaderStatus(message) {
-  el.startReaderStatus.textContent = message || "";
+  if (el.startReaderStatus) el.startReaderStatus.textContent = message || "";
 }
 
 function isModalOpen(modal) {
@@ -555,7 +564,6 @@ async function runBridgePoll() {
   try {
     const data = await pollBridgeTag(KIOSK_ID);
     if (!bridgePollHealthy) {
-      setReaderStatus("NFC 브릿지 연결됨 · 사원증 태그 대기 중");
       bridgePollHealthy = true;
     }
 
@@ -568,7 +576,7 @@ async function runBridgePoll() {
     }
   } catch (error) {
     bridgePollHealthy = false;
-    setReaderStatus("NFC 브릿지 또는 서버 연결을 확인해 주세요.");
+    setReaderStatus("NFC 리더기 연결을 확인해 주세요. 카페 PC의 NFC 브릿지가 실행 중이어야 합니다.");
   } finally {
     bridgePollInFlight = false;
     scheduleBridgePoll();

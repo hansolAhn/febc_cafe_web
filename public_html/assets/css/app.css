@@ -88,18 +88,29 @@ button:disabled {
 }
 
 .startScreen__image {
-  background:
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.1), transparent 35%),
-    var(--start-image-url) center / cover no-repeat;
+  position: relative;
+  background: var(--start-image-url) center / cover no-repeat;
+}
+
+.startScreen__brand {
+  position: absolute;
+  top: 34px;
+  left: 38px;
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(1.3rem, 2.2vw, 1.85rem);
+  font-weight: 900;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.34);
 }
 
 .startScreen__bar {
-  padding: 24px;
-  background: var(--start-bar-bg);
+  padding: 0;
+  background: rgba(200, 126, 62, 0.96);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .tagStart {
-  max-width: 860px;
+  width: 100%;
   margin: 0 auto;
   display: grid;
   gap: 8px;
@@ -107,21 +118,31 @@ button:disabled {
   text-align: left;
 }
 
+.tagStart > .message:empty {
+  display: none;
+}
+
 .tagStart__bar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 52px;
-  align-items: stretch;
-  gap: 12px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 112px;
+  padding: 16px 112px;
 }
 
 .tagStart__message {
-  min-height: 74px;
-  border-radius: 999px;
-  background: var(--start-message-bg);
-  padding: 14px 24px;
+  height: 58px;
+  width: 100%;
+  min-height: auto;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  align-self: center;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: center;
+  text-align: center;
 }
 
 .tagStart .eyebrow,
@@ -131,25 +152,34 @@ button:disabled {
 }
 
 .tagStart .helperText {
-  margin-top: 2px;
-  color: rgba(255, 255, 255, 0.8);
+  margin: 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
 .tagStart__message h1 {
-  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  margin: 0;
+  font-size: clamp(1.85rem, 3.4vw, 2.85rem);
+  line-height: 1;
+  text-shadow: 0 2px 12px rgba(76, 39, 16, 0.2);
+  transform: translateY(1px);
 }
 
 .tagStart__searchButton {
-  width: 52px;
-  height: 52px;
-  align-self: center;
-  border: 1px solid var(--start-search-border);
-  border-radius: 16px;
-  background: var(--start-search-bg);
-  color: var(--start-search-color);
+  position: absolute;
+  top: 50%;
+  right: 36px;
+  width: 58px;
+  height: 58px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
   display: grid;
   place-items: center;
-  box-shadow: 0 10px 22px rgba(83, 53, 20, 0.12);
+  box-shadow: 0 10px 22px rgba(83, 53, 20, 0.14);
+  transform: translateY(-50%);
 }
 
 .tagStart__searchButton svg {
@@ -214,6 +244,25 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.is-app-mode [data-hide-app-mode] {
+  display: none !important;
+}
+
+.is-app-mode .app {
+  padding: 0;
+  background: var(--bg);
+}
+
+.is-app-mode .startScreen,
+.is-app-mode .kiosk,
+.is-app-mode .payment,
+.is-app-mode .done {
+  width: 100%;
+  height: 100dvh;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .employeeBar {
