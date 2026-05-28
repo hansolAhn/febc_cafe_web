@@ -140,12 +140,29 @@
                 <label class="formField">
                   <span>첫 화면 사진</span>
                   <input id="heroImageInput" type="file" accept="image/jpeg,image/png,image/webp" />
+                  <p class="fieldHint">권장 1440×1750px, 최소 960×1168px 세로형 사진을 사용해 주세요. 권장 비율과 다르면 화면에 여백이나 일부 잘림이 생길 수 있습니다.</p>
                 </label>
 
                 <label class="formField">
                   <span>현재 사진 주소</span>
                   <input id="heroImageUrlInput" type="text" placeholder="/assets/coffee.jpg" />
                 </label>
+
+                <div class="formField">
+                  <span>브랜드 표시 옵션</span>
+                  <label class="toggleField">
+                    <input id="showBrandLogoInput" type="checkbox" />
+                    <span>좌측 상단 Joe's Coffee 표시</span>
+                  </label>
+                  <label class="toggleField">
+                    <input id="showBrandOverlayInput" type="checkbox" />
+                    <span>좌측 상단 가독성 그라데이션</span>
+                  </label>
+                  <label class="toggleField">
+                    <input id="showBrandShadowInput" type="checkbox" />
+                    <span>Joe's Coffee 그림자</span>
+                  </label>
+                </div>
 
                 <div class="formField">
                   <span>테마 프리셋</span>
@@ -161,10 +178,12 @@
               </div>
 
               <aside class="kioskPreview" aria-label="키오스크 첫 화면 미리보기">
-                <div class="kioskPreview__image"></div>
+                <div class="kioskPreview__image">
+                  <span class="kioskPreview__brand">Joe's Coffee</span>
+                </div>
                 <div class="kioskPreview__bar">
                   <div class="kioskPreview__message">
-                    <span>사원증을 태그해주세요</span>
+                    <span>TAG TO START</span>
                     <span class="kioskPreview__search">
                       <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="m21 21-4.35-4.35" />

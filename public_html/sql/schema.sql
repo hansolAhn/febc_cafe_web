@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS cafe_kiosk_tag_events (
 CREATE TABLE IF NOT EXISTS cafe_employee_monthly_statuses (
   id VARCHAR(36) PRIMARY KEY,
   employee_id VARCHAR(36) NOT NULL,
-  year_month CHAR(7) NOT NULL,
+  target_month CHAR(7) NOT NULL,
   charge_amount INT NOT NULL DEFAULT 0,
   granted_points INT NOT NULL DEFAULT 0,
   used_points INT NOT NULL DEFAULT 0,
@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS cafe_employee_monthly_statuses (
   note TEXT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  UNIQUE KEY uq_cafe_monthly_employee_month (employee_id, year_month),
+  UNIQUE KEY uq_cafe_monthly_employee_month (employee_id, target_month),
   CONSTRAINT fk_cafe_monthly_employee
     FOREIGN KEY (employee_id) REFERENCES cafe_employees(id)
     ON DELETE CASCADE
@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS cafe_department_wallets (
   id VARCHAR(36) PRIMARY KEY,
   name VARCHAR(150) NOT NULL,
   department VARCHAR(150) NULL,
-  year_month CHAR(7) NULL,
+  target_month CHAR(7) NULL,
   charge_amount INT NOT NULL DEFAULT 0,
   granted_points INT NOT NULL DEFAULT 0,
   used_points INT NOT NULL DEFAULT 0,
@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS cafe_department_wallets (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   KEY idx_cafe_department_wallets_department (department),
-  KEY idx_cafe_department_wallets_year_month (year_month)
+  KEY idx_cafe_department_wallets_year_month (target_month)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS cafe_department_wallet_members (
@@ -207,8 +207,8 @@ CREATE TABLE IF NOT EXISTS cafe_audit_logs (
   action VARCHAR(100) NOT NULL,
   target_type VARCHAR(100) NOT NULL,
   target_id VARCHAR(36) NULL,
-  before_json JSON NULL,
-  after_json JSON NULL,
+  before_json LONGTEXT NULL,
+  after_json LONGTEXT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -222,6 +222,38 @@ CREATE TABLE IF NOT EXISTS cafe_kiosk_settings (
   tag_search_button_background VARCHAR(120) NOT NULL DEFAULT 'rgba(255, 255, 255, 0.26)',
   tag_search_button_icon_color VARCHAR(80) NOT NULL DEFAULT '#533514',
   tag_search_button_border_color VARCHAR(120) NOT NULL DEFAULT 'rgba(255, 255, 255, 0.34)',
+  show_brand_logo TINYINT(1) NOT NULL DEFAULT 0,
+  show_brand_overlay TINYINT(1) NOT NULL DEFAULT 0,
+  show_brand_shadow TINYINT(1) NOT NULL DEFAULT 0,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO cafe_kiosk_settings (
+  id,
+  theme_key,
+  hero_image_url,
+  tag_bar_background_color,
+  tag_message_background_color,
+  tag_text_color,
+  tag_search_button_background,
+  tag_search_button_icon_color,
+  tag_search_button_border_color,
+  show_brand_logo,
+  show_brand_overlay,
+  show_brand_shadow
+) VALUES (
+  1,
+  'coffee',
+  '/assets/coffee.jpg',
+  '#d6975c',
+  '#b97843',
+  '#ffffff',
+  'rgba(255, 255, 255, 0.26)',
+  '#533514',
+  'rgba(255, 255, 255, 0.34)',
+  0,
+  0,
+  0
+) ON DUPLICATE KEY UPDATE
+  id = id;

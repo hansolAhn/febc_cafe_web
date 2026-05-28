@@ -126,6 +126,10 @@ function cssUrl(value) {
   return `url("${String(value || "").replace(/"/g, '\\"')}")`;
 }
 
+function isSettingEnabled(value) {
+  return value === true || value === 1 || value === "1" || value === "true" || value === "on" || value === "yes";
+}
+
 function makeClientRequestId() {
   if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
   return `kiosk-${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -135,6 +139,9 @@ function applyKioskSettings(settings) {
   if (!settings) return;
   const root = document.documentElement;
   if (settings.heroImageUrl) root.style.setProperty("--start-image-url", cssUrl(settings.heroImageUrl));
+  root.style.setProperty("--start-brand-display", isSettingEnabled(settings.showBrandLogo) ? "block" : "none");
+  root.style.setProperty("--start-brand-overlay-opacity", isSettingEnabled(settings.showBrandOverlay) ? "1" : "0");
+  root.style.setProperty("--start-brand-shadow", isSettingEnabled(settings.showBrandShadow) ? "0 1px 3px rgba(0, 0, 0, 0.38)" : "none");
   if (settings.tagBarBackgroundColor) root.style.setProperty("--start-bar-bg", settings.tagBarBackgroundColor);
   if (settings.tagMessageBackgroundColor) root.style.setProperty("--start-message-bg", settings.tagMessageBackgroundColor);
   if (settings.tagTextColor) root.style.setProperty("--start-text-color", settings.tagTextColor);

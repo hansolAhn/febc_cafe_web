@@ -66,13 +66,25 @@ const orderList = document.getElementById("adminOrderList");
 const themePresetList = document.getElementById("themePresetList");
 const heroImageInput = document.getElementById("heroImageInput");
 const heroImageUrlInput = document.getElementById("heroImageUrlInput");
+const showBrandLogoInput = document.getElementById("showBrandLogoInput");
+const showBrandOverlayInput = document.getElementById("showBrandOverlayInput");
+const showBrandShadowInput = document.getElementById("showBrandShadowInput");
 const uploadHeroButton = document.getElementById("uploadHeroButton");
 const saveKioskSettingsButton = document.getElementById("saveKioskSettingsButton");
 const kioskSettingsMessage = document.getElementById("kioskSettingsMessage");
 const kioskPreview = document.querySelector(".kioskPreview");
 
-let activeSettings = { ...THEME_PRESETS[0], heroImageUrl: "/assets/coffee.jpg" };
+let activeSettings = {
+  ...THEME_PRESETS[0],
+  heroImageUrl: "/assets/coffee.jpg",
+  showBrandLogo: false,
+  showBrandOverlay: false,
+  showBrandShadow: false
+};
 let menus = [];
+const HERO_MIN_WIDTH = 960;
+const HERO_MIN_HEIGHT = 1168;
+const HERO_TARGET_RATIO = HERO_MIN_WIDTH / HERO_MIN_HEIGHT;
 
 function currentYearMonth() {
   return new Date().toISOString().slice(0, 7);
@@ -93,6 +105,50 @@ function escapeHtml(value) {
 
 function cssUrl(value) {
   return `url("${String(value || "").replace(/"/g, '\\"')}")`;
+}
+
+function isSettingEnabled(value) {
+  return value === true || value === 1 || value === "1" || value === "true" || value === "on" || value === "yes";
+}
+
+function syncBrandSettingsFromInputs() {
+  activeSettings.showBrandLogo = showBrandLogoInput.checked;
+  activeSettings.showBrandOverlay = showBrandOverlayInput.checked;
+  activeSettings.showBrandShadow = showBrandShadowInput.checked;
+}
+
+function getImageDimensions(file) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    const objectUrl = URL.createObjectURL(file);
+
+    image.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve({ width: image.naturalWidth, height: image.naturalHeight });
+    };
+
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("이미지 크기를 확인하지 못했습니다."));
+    };
+
+    image.src = objectUrl;
+  });
+}
+
+function getHeroImageNotice(dimensions) {
+  const notices = [];
+  const ratio = dimensions.width / dimensions.height;
+
+  if (dimensions.width < HERO_MIN_WIDTH || dimensions.height < HERO_MIN_HEIGHT) {
+    notices.push(`권장 최소 크기 ${HERO_MIN_WIDTH}×${HERO_MIN_HEIGHT}px보다 작아 화면에서 흐리게 보일 수 있습니다.`);
+  }
+
+  if (Math.abs(ratio - HERO_TARGET_RATIO) > 0.09) {
+    notices.push("권장 비율과 달라 화면에 여백이나 일부 잘림이 생길 수 있습니다.");
+  }
+
+  return notices.join(" ");
 }
 
 function setTab(tabName) {
@@ -346,8 +402,19 @@ function renderThemePresets() {
 }
 
 function renderKioskPreview() {
+  const showBrandLogo = isSettingEnabled(activeSettings.showBrandLogo);
+  const showBrandOverlay = isSettingEnabled(activeSettings.showBrandOverlay);
+  const showBrandShadow = isSettingEnabled(activeSettings.showBrandShadow);
+
   heroImageUrlInput.value = activeSettings.heroImageUrl || "/assets/coffee.jpg";
+  showBrandLogoInput.checked = showBrandLogo;
+  showBrandOverlayInput.checked = showBrandOverlay;
+  showBrandShadowInput.checked = showBrandShadow;
+
   kioskPreview.style.setProperty("--preview-image-url", cssUrl(heroImageUrlInput.value));
+  kioskPreview.style.setProperty("--preview-brand-display", showBrandLogo ? "block" : "none");
+  kioskPreview.style.setProperty("--preview-brand-overlay-opacity", showBrandOverlay ? "1" : "0");
+  kioskPreview.style.setProperty("--preview-brand-shadow", showBrandShadow ? "0 1px 3px rgba(0, 0, 0, 0.38)" : "none");
   kioskPreview.style.setProperty("--preview-bar-bg", activeSettings.tagBarBackgroundColor);
   kioskPreview.style.setProperty("--preview-message-bg", activeSettings.tagMessageBackgroundColor);
   kioskPreview.style.setProperty("--preview-text-color", activeSettings.tagTextColor);
@@ -375,12 +442,23 @@ async function uploadHeroImage() {
     return;
   }
 
+  let dimensionNotice = "";
+  try {
+    const dimensions = await getImageDimensions(file);
+    dimensionNotice = getHeroImageNotice(dimensions);
+  } catch (error) {
+    dimensionNotice = error.message;
+  }
+
   try {
     kioskSettingsMessage.textContent = "사진을 업로드하는 중입니다.";
     const result = await uploadKioskHeroImage(file);
     activeSettings.heroImageUrl = result.heroImageUrl;
     heroImageInput.value = "";
     kioskSettingsMessage.textContent = "사진 업로드가 완료되었습니다. 설정 저장을 눌러 적용해 주세요.";
+    if (dimensionNotice) {
+      kioskSettingsMessage.textContent += ` ${dimensionNotice}`;
+    }
     renderKioskPreview();
   } catch (error) {
     kioskSettingsMessage.textContent = error.message;
@@ -389,6 +467,7 @@ async function uploadHeroImage() {
 
 async function saveSettings() {
   try {
+    syncBrandSettingsFromInputs();
     activeSettings.heroImageUrl = heroImageUrlInput.value.trim() || "/assets/coffee.jpg";
     kioskSettingsMessage.textContent = "설정을 저장하는 중입니다.";
     const saved = await saveKioskSettings(activeSettings);
@@ -425,6 +504,12 @@ menuForm.addEventListener("submit", async (event) => {
 heroImageUrlInput.addEventListener("input", () => {
   activeSettings.heroImageUrl = heroImageUrlInput.value.trim();
   renderKioskPreview();
+});
+[showBrandLogoInput, showBrandOverlayInput, showBrandShadowInput].forEach((input) => {
+  input.addEventListener("change", () => {
+    syncBrandSettingsFromInputs();
+    renderKioskPreview();
+  });
 });
 uploadHeroButton.addEventListener("click", uploadHeroImage);
 saveKioskSettingsButton.addEventListener("click", saveSettings);
